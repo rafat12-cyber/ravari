@@ -544,7 +544,8 @@
     var REAL_STATUSES = ["confirmed", "processing", "shipped", "delivered", "partial_return"];
     function metaPurchase(c, o) {
       var code = siteCode(c.db.settings);
-      if (code.purchaseWhen !== "confirmed" || o.metaPurchaseAt || REAL_STATUSES.indexOf(o.status) < 0) return;
+      // Orders placed before this change have no metaCtx: Meta already got their Purchase at checkout
+      if (code.purchaseWhen !== "confirmed" || o.metaPurchaseAt || !o.metaCtx || REAL_STATUSES.indexOf(o.status) < 0) return;
       // Meta refuses website events older than 7 days
       if (now() - o.createdAt > 7 * 864e5) return;
       if (capi(c, "Purchase", o.number, purchaseData(c.db, o), o.customer, o.metaCtx || {})) {
